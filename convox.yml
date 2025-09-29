@@ -1,28 +1,68 @@
+environment:
+  - N8N_PORT=5678
+  - DB_TYPE=postgresdb
+  - NODE_ENV=production
+
 resources:
-  db:
+  database:
     type: postgres
     options:
-      class: db.t4g.small
+      storage: 20
       version: 14
-      storage: 50
+
 services:
-  n8n:
+  web:
     build: .
-    domain: ${HOST}
+    domain: ${N8N_HOST}
     environment:
-      - DB_TYPE=postgresdb
-      - N8N_PORT=5678
+      # Core Configuration (Required - will be set automatically in entry.sh if not provided)
+      - N8N_PROTOCOL=https
+      - N8N_HOST=${N8N_HOST}
+      - N8N_EDITOR_BASE_URL=  # Auto-set from N8N_HOST in entry.sh if empty
+      - WEBHOOK_URL=          # Auto-set from N8N_HOST in entry.sh if empty
+      
+      # Security Settings (Optional but recommended)
+      - N8N_BASIC_AUTH_ACTIVE=false  # Set to true with user/pass for basic auth
+      - N8N_BASIC_AUTH_USER=          # Required if N8N_BASIC_AUTH_ACTIVE=true
+      - N8N_BASIC_AUTH_PASSWORD=      # Required if N8N_BASIC_AUTH_ACTIVE=true
+      - N8N_JWT_AUTH_ACTIVE=false
+      - N8N_USER_MANAGEMENT_DISABLED=false  # Set to true to disable user management
+      
+      # Encryption Key (Auto-generated in entry.sh if not set - SAVE THE KEY!)
+      - N8N_ENCRYPTION_KEY
+      
+      # Email Configuration (Optional - only needed for user invites/notifications)
+      # Leave empty to disable email features
       - N8N_EMAIL_MODE=smtp
-      - N8N_SMTP_SSL=true
-      - N8N_HOST=
-      - N8N_EDITOR_BASE_URL=
+      - N8N_SMTP_SSL=false
       - N8N_SMTP_HOST=
       - N8N_SMTP_PORT=
       - N8N_SMTP_USER=
       - N8N_SMTP_PASS=
       - N8N_SMTP_SENDER=
+      
+      # Performance Settings
+      - EXECUTIONS_PROCESS=main
+      - N8N_CONCURRENCY_LIMIT=10
+      - N8N_METRICS=true
+      
+      # Advanced Settings (Optional - leave empty unless needed)
+      - N8N_WEBHOOK_TUNNEL_URL=  # Only for development/tunneling
+      - QUEUE_BULL_REDIS_HOST=   # Only if using Redis queue mode
+      - QUEUE_BULL_REDIS_PORT=   # Only if using Redis queue mode
+      
+      # Version Control (Optional)
+      - N8N_VERSION_CONTROL_ENABLED=false
+      
+    health: /healthz
     port: 5678
     resources:
-      - db
-    volumes:
-      - /home/node/.n8n
+      - database
+    scale:
+      count: 1
+      cpu: 250    # 0.25 vCPU for Cloud Machine compatibility
+      memory: 512
+    test: curl -f http://localhost:5678/healthz || exit 1
+    timeout: 60
+    termination:
+      grace: 30
