@@ -1,0 +1,46 @@
+# Git files
+.git
+.gitignore
+
+# Documentation
+README.md
+*.md
+
+# CI/CD
+.github/
+.gitlab-ci.yml
+
+# Local development
+.env
+.env.local
+docker-compose.yml
+docker-compose.*.yml
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Editor files
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Logs
+*.log
+logs/
+
+# Test files
+test/
+tests/
+*.test.js
+
+# Build artifacts
+dist/
+build/
+
+# Node modules (if any local)
+node_modules/
+
+# Convox specific
+.convox/
